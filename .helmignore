@@ -1,0 +1,10 @@
+.git/
+.gitignore
+.env
+.env.*
+config/
+values-template.yaml
+rendered*.yaml
+.idea/
+.vscode/
+planning-helm-bootstrap.sh

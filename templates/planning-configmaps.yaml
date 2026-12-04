@@ -1,0 +1,33 @@
+{{- $planning := .Subcharts.planning -}}
+{{- if eq $planning.Values.configSource.mode "external" -}}
+{{- $filesByConfigMap := dict
+  "application" (list "PlanningMP_Config.xml")
+  "connections" (list "PlanningMP_ConnectionsConfigurationFile.xml")
+  "search" (list "PlanningMP_SearchParameters.xml" "searchParameters.dtd")
+-}}
+{{- $names := dict -}}
+{{- range $kind, $files := $filesByConfigMap }}
+{{- $name := include "planning.fileConfigMapName" (dict "root" $planning "kind" $kind) -}}
+{{- if hasKey $names $name }}
+{{- fail (printf "Planning: le ConfigMap %s e %s devono avere nomi distinti" (get $names $name) $kind) }}
+{{- end }}
+{{- $_ := set $names $name $kind }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    helm.sh/chart: {{ printf "%s-%s" $.Chart.Name $.Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" | quote }}
+    app.kubernetes.io/name: {{ $.Chart.Name | quote }}
+    app.kubernetes.io/instance: {{ $.Release.Name | quote }}
+    app.kubernetes.io/managed-by: {{ $.Release.Service | quote }}
+data:
+  {{- range $file := $files }}
+  {{- $path := printf "files/%s" $file }}
+  {{- $content := required (printf "File di configurazione Planning mancante o vuoto: %s" $path) ($.Files.Get $path) }}
+  {{ $file }}: {{ $content | toJson }}
+  {{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,6 @@
+.env
+config/
+values-template.yaml
+rendered*.yaml
+.idea/
+.vscode/
